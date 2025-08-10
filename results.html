@@ -1,0 +1,236 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>CGPA Results</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script>
+    function toggleCard(id) {
+      const el = document.getElementById(id);
+      el.style.display = (el.style.display === 'none' || el.style.display === '') ? 'block' : 'none';
+    }
+    window.onload = function() {
+      {% if goal_unreachable %}
+        alert("⚠️ Your goal CGPA of {{ goal_cgpa }} is unreachable.\nMax achievable: {{ max_possible_cgpa }}");
+      {% endif %}
+    }
+  </script>
+  <style>
+    .progress-bar-container {
+      width: 100%;
+      height: 5px;
+      background: #ddd;
+      margin-bottom: 20px;
+    }
+    .progress-bar {
+      height: 5px;
+      width: 0;
+      background: #2196F3;
+      transition: width 0.4s ease;
+    }
+    .cgpa-progress-wrapper {
+      margin: 20px 0;
+    }
+    .cgpa-progress-container {
+      background: #eee;
+      border-radius: 5px;
+      overflow: hidden;
+      height: 20px;
+      margin-top: 5px;
+    }
+    .cgpa-progress {
+      background: linear-gradient(90deg, #4caf50, #8bc34a);
+      height: 100%;
+      width: 0;
+      transition: width 1s ease-in-out;
+    }
+    .semester-block {
+      background: #fafafa;
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: 5px;
+      border: 1px solid #ddd;
+    }
+    .auto-filled-sgpa {
+      color: #888;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+    <button id="darkModeToggle">🌙 Toggle Dark Mode</button>
+  <!-- Loading Progress Bar -->
+  <div class="progress-bar-container">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+  <script>
+    // Animate top loading bar
+    window.addEventListener('load', () => {
+      const bar = document.getElementById('progressBar');
+      let width = 0;
+      const interval = setInterval(() => {
+        if (width >= 100) {
+          clearInterval(interval);
+        } else {
+          width += 2;
+          bar.style.width = width + '%';
+        }
+      }, 15);
+    });
+  </script>
+
+  <div class="container">
+    <!-- CGPA Progress toward goal -->
+    <div class="cgpa-progress-wrapper">
+      <span>Progress toward completing degree</span>
+      <div class="cgpa-progress-container">
+        <div class="cgpa-progress" id="degreeProgress"></div>
+      </div>
+      <span id="degreeProgressLabel"></span>
+    </div>
+
+    <div class="cgpa-progress-wrapper">
+      <span>Progress toward goal CGPA</span>
+      <div class="cgpa-progress-container">
+        <div class="cgpa-progress" id="goalProgress" style="background: linear-gradient(90deg, #ff9800, #ffc107);"></div>
+      </div>
+      <span id="goalProgressLabel"></span>
+    </div>
+
+    <script>
+      window.addEventListener('load', () => {
+        const completedSems = parseInt("{{ completed_semesters }}");
+        const totalSems = parseInt("{{ total_semesters }}");
+
+        // Weighted difficulty per semester
+        const difficultyWeights = [1, 1.05, 1.1, 1.15, 1.2, 1.25, 1.3, 1.35];
+
+        const completedWeight = Array(completedSems).fill(0).reduce((a, _, i) => {
+          return a + (i < difficultyWeights.length ? difficultyWeights[i] : difficultyWeights[difficultyWeights.length - 1]);
+        }, 0);
+
+        const totalWeight = Array(totalSems).fill(0).reduce((a, _, i) => {
+          return a + (i < difficultyWeights.length ? difficultyWeights[i] : difficultyWeights[difficultyWeights.length - 1]);
+        }, 0);
+
+        const degreePercent = (completedWeight / totalWeight) * 100;
+
+        document.getElementById('degreeProgress').style.width = degreePercent.toFixed(1) + '%';
+        document.getElementById('degreeProgressLabel').textContent = `${degreePercent.toFixed(1)}% complete`;
+
+        // Goal CGPA progress
+        const currentCGPA = parseFloat("{{ current_cgpa }}");
+        const goalCGPA = parseFloat("{{ goal_cgpa }}");
+        const goalPercent = Math.min((currentCGPA / goalCGPA) * 100, 100);
+
+        document.getElementById('goalProgress').style.width = goalPercent.toFixed(1) + '%';
+        document.getElementById('goalProgressLabel').textContent = `${goalPercent.toFixed(1)}% of goal CGPA reached`;
+      });
+    </script>
+
+    <h1>Results</h1>
+
+    {% if goal_unreachable %}
+      <div class="flash">
+        ⚠️ Your goal CGPA of <strong>{{ goal_cgpa }}</strong> is unreachable.<br>
+        The highest you can achieve is <strong>{{ max_possible_cgpa }}</strong>.
+      </div>
+    {% endif %}
+
+    <div class="summary">
+      <p><strong>Current CGPA (given):</strong> {{ current_cgpa }}</p>
+      <p><strong>Completed semesters:</strong> {{ completed_semesters }} / {{ total_semesters }}</p>
+      <p>
+        <strong>Goal CGPA:</strong> {{ goal_cgpa }}
+        {% if goal_unreachable %}
+          <span style="color:red; font-weight:bold;">(Unreachable)</span>
+        {% endif %}
+      </p>
+      <p><strong>Predicted CGPA:</strong> {{ predicted_cgpa }}</p>
+      {% if goal_unreachable %}
+        <p><strong>Max Possible CGPA:</strong> {{ max_possible_cgpa }}</p>
+      {% endif %}
+    </div>
+
+    <hr>
+
+    <h2>Future Semester Details & SGPAs</h2>
+    {% for fs in future_semesters_entered %}
+      <div class="semester-block">
+        <h3 class="collapsible" onclick="toggleCard('fs_{{fs.semester}}')">
+          Semester {{ fs.semester }} — SGPA:
+          {% if fs.auto_filled %}
+            <span class="auto-filled-sgpa">{{ "%0.2f"|format(fs.sgpa) }}</span>
+          {% else %}
+            {{ "%0.2f"|format(fs.sgpa) }}
+          {% endif %}
+        </h3>
+        <div id="fs_{{fs.semester}}" style="display:none;">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Credits</th>
+                <th>Mode</th>
+                <th>Mid</th>
+                <th>End</th>
+                <th>Mid W%</th>
+                <th>End W%</th>
+                <th>Grade</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for s in fs.subjects %}
+              <tr class="{{ 'two-credit' if s.credit == 2 else '' }}">
+                <td>{{ s.index }}</td>
+                <td>{{ s.credit }}</td>
+                <td>{{ s.mode }}</td>
+                <td>{{ s.mid_marks if s.mid_marks is not none else '-' }}</td>
+                <td>{{ s.end_marks if s.end_marks is not none else '-' }}</td>
+                <td>{{ s.mid_w }}</td>
+                <td>{{ s.end_w }}</td>
+                <td>{{ s.grade_label }} ({{ s.grade_point }})</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endfor %}
+
+    <hr>
+
+    <h2>Suggested Targets (to reach goal)</h2>
+    {% for sug in suggestions %}
+      <div class="semester-block">
+        <h3 class="collapsible" onclick="toggleCard('tg_{{sug.semester}}')">
+          Semester {{ sug.semester }} — target SGPA: {{ "%0.2f"|format(sug.target_sgpa) }}
+        </h3>
+        <div id="tg_{{sug.semester}}" style="display:none;">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Credits</th>
+                <th>Suggested Grade</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for t in sug.targets %}
+              <tr class="{{ 'two-credit' if t.credit == 2 else '' }}">
+                <td>{{ t.subject_index }}</td>
+                <td>{{ t.credit }}</td>
+                <td>{{ t.grade }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endfor %}
+
+    <p><a href="{{ url_for('index') }}" class="back-link">Go back</a></p>
+  </div>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

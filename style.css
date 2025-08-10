@@ -1,0 +1,395 @@
+/* ===== Your Base CSS ===== */
+body {
+  font-family: Arial, sans-serif;
+  background:#f7f7f7;
+  color:#222;
+  animation: fadeInBody 0.5s ease forwards;
+}
+@keyframes fadeInBody {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.container {
+  max-width:1000px;
+  margin:22px auto;
+  background:white;
+  padding:18px;
+  border-radius:8px;
+  box-shadow:0 8px 24px rgba(0,0,0,0.06);
+}
+h1 { margin-top:0; }
+label { display:block; margin:8px 0 4px; }
+input[type="number"], select {
+  padding:8px;
+  border-radius:6px;
+  border:1px solid #ddd;
+  margin-bottom:8px;
+}
+.semester-block {
+  border:1px solid #eee;
+  padding:10px;
+  margin-bottom:14px;
+  border-radius:6px;
+  background:#fafafa;
+}
+.subject-row { margin-bottom:8px; }
+.subj-title { font-weight:600; margin-bottom:6px; }
+.badge { background:#fff3b0; padding:2px 6px; border-radius:6px; font-size:0.9em; margin-left:8px; }
+table { width:100%; border-collapse:collapse; margin-top:10px; }
+th, td { border:1px solid #e6e6e6; padding:8px; text-align:center; }
+.two-credit { background: #fff9e6; }
+button {
+  padding:10px 14px;
+  border-radius:8px;
+  border:0;
+  background:#2563eb;
+  color:white;
+  cursor:pointer;
+  transition: transform 0.1s ease, background 0.2s ease;
+}
+button:hover {
+  background: #1e4fd1;
+}
+button:active {
+  transform: scale(0.96);
+}
+
+.flash {
+  background:#fff3f3;
+  padding:8px;
+  border-radius:6px;
+  margin-bottom:8px;
+  color:#a00;
+}
+
+/* Collapsible headings */
+.collapsible {
+  cursor:pointer;
+  background:#e6f0ff;
+  padding:8px;
+  border-radius:4px;
+  position: relative;
+}
+.collapsible:hover {
+  background:#d0e4ff;
+}
+.collapsible::after {
+  content: '▼';
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  transition: transform 0.3s ease;
+}
+.collapsible.active::after {
+  transform: translateY(-50%) rotate(180deg);
+}
+
+/* Grouped marks & weights */
+.marks-mode {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+.marks-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #f5faff;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+.marks-input {
+  width: 70px;
+  padding: 6px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+.weight-input {
+  width: 60px;
+  padding: 6px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+.subjects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+@media (min-width: 1024px) {
+  .subjects-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  .subjects-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 639px) {
+  .subjects-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.subject-row {
+  background: #fdfdfd;
+  border: 1px solid #eee;
+  padding: 12px;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.subject-row:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+}
+.credits-mode-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+/* highlight auto-filled SGPA */
+.auto-filled-sgpa {
+  background: #fff9c4;
+  font-style: italic;
+  padding: 2px 6px;
+  border-radius: 6px;
+  margin-left: 6px;
+}
+
+/* Highlight for updated SGPA */
+.sgpa-updated {
+  background: #e0ffe0;
+  transition: background 1s ease;
+}
+
+/* ====== Animations & Effects ====== */
+.fade-in {
+  opacity: 0;
+  animation: fadeIn 0.6s ease forwards;
+}
+@keyframes fadeIn {
+  to { opacity: 1; }
+}
+
+.slide-down {
+  animation: slideDown 0.4s ease-out forwards;
+}
+@keyframes slideDown {
+  0% { opacity: 0; transform: translateY(-10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+/* Progress bar styling */
+.progress-container {
+  background: #eee;
+  border-radius: 8px;
+  overflow: hidden;
+  height: 12px;
+  margin: 10px 0;
+}
+.progress-bar {
+  height: 12px;
+  background: linear-gradient(90deg, #2563eb, #00c6ff);
+  width: 0%;
+  transition: width 1s ease;
+}
+
+#goal-warning {
+  position: fixed;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fff3f3;
+  color: #a00;
+  padding: 14px 20px;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+  font-weight: bold;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1000;
+  transition: opacity 0.4s ease;
+}
+#goal-warning.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+table tr {
+  animation: rowFade 0.4s ease forwards;
+}
+@keyframes rowFade {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ===== Extra Styling Additions ===== */
+
+/* Alternate progress bar color for difficulty tracking */
+.progress-bar.difficulty {
+  background: linear-gradient(90deg, #ff4e50, #f9d423);
+}
+
+/* Quiz marks style */
+.quiz-input {
+  width: 60px;
+  border: 1px solid #aaa;
+  padding: 5px;
+  border-radius: 4px;
+  background: #fff8dc;
+}
+.quiz-label {
+  font-size: 0.85em;
+  color: #444;
+  margin-left: 6px;
+}
+/* ==== THEME VARIABLES ==== */
+:root {
+  --bg-color: #f7f7f7;
+  --text-color: #222;
+  --container-bg: white;
+  --accent-color: #2563eb;
+  --progress-gradient: linear-gradient(90deg, #2563eb, #00c6ff);
+}
+
+body {
+  background: var(--bg-color);
+  color: var(--text-color);
+}
+
+.container {
+  background: var(--container-bg);
+}
+
+.progress-bar {
+  background: var(--progress-gradient);
+}
+
+/* ====== Light Theme Variables ====== */
+:root {
+  --bg-color: #f7f7f7;
+  --text-color: #222;
+  --container-bg: white;
+  --border-color: #ddd;
+  --accent-color: #2563eb;
+  --accent-hover: #1e4fd1;
+  --progress-gradient: linear-gradient(90deg, #2563eb, #00c6ff);
+  --card-bg: #fafafa;
+  --badge-bg: #fff3b0;
+  --flash-bg: #fff3f3;
+  --flash-text: #a00;
+}
+
+/* ====== Dark Theme Variables ====== */
+body.dark-mode {
+  --bg-color: #121212;
+  --text-color: #eaeaea;
+  --container-bg: #1e1e1e;
+  --border-color: #444;
+  --accent-color: #4e9eff;
+  --accent-hover: #3d8ce3;
+  --progress-gradient: linear-gradient(90deg, #4e9eff, #00c6ff);
+  --card-bg: #2a2a2a;
+  --badge-bg: #665c00;
+  --flash-bg: #442222;
+  --flash-text: #ff8888;
+}
+
+/* ====== Base Styling ====== */
+body {
+  font-family: Arial, sans-serif;
+  background: var(--bg-color);
+  color: var(--text-color);
+  animation: fadeInBody 0.5s ease forwards;
+}
+
+.container {
+  max-width: 1000px;
+  margin: 22px auto;
+  background: var(--container-bg);
+  padding: 18px;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+}
+
+h1 { margin-top: 0; }
+label { display: block; margin: 8px 0 4px; }
+
+input[type="number"], select {
+  padding: 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  margin-bottom: 8px;
+  background: var(--container-bg);
+  color: var(--text-color);
+}
+
+.semester-block {
+  border: 1px solid var(--border-color);
+  padding: 10px;
+  margin-bottom: 14px;
+  border-radius: 6px;
+  background: var(--card-bg);
+}
+
+.badge {
+  background: var(--badge-bg);
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 0.9em;
+  margin-left: 8px;
+}
+
+button {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 0;
+  background: var(--accent-color);
+  color: white;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.2s ease;
+}
+button:hover {
+  background: var(--accent-hover);
+}
+button:active {
+  transform: scale(0.96);
+}
+
+.flash {
+  background: var(--flash-bg);
+  padding: 8px;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  color: var(--flash-text);
+}
+
+.progress-container {
+  background: var(--border-color);
+  border-radius: 8px;
+  overflow: hidden;
+  height: 12px;
+  margin: 10px 0;
+}
+.progress-bar {
+  height: 12px;
+  background: var(--progress-gradient);
+  width: 0%;
+  transition: width 1s ease;
+}
+body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #6a11cb, #2575fc); /* Purple to blue gradient */
+    color: rgb(27, 25, 25);
+}

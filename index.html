@@ -1,0 +1,190 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>CGPA Calculator</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script>
+    function toggleSemester(semId) {
+      const content = document.getElementById(semId);
+      content.style.display = (content.style.display === 'none') ? 'block' : 'none';
+    }
+
+    function generateFutureSemesters() {
+      const completed = parseInt(document.querySelector('[name="completed_semesters"]').value);
+      const total = parseInt(document.querySelector('[name="total_semesters"]').value);
+      const container = document.getElementById("semesters_container");
+      container.innerHTML = ""; // Clear previous
+
+      for (let semNum = completed + 1; semNum <= total; semNum++) {
+        let semBlock = document.createElement("div");
+        semBlock.className = "semester-block";
+
+        let header = document.createElement("h3");
+        header.className = "collapsible";
+        header.onclick = () => toggleSemester(`sem_content_${semNum}`);
+        header.innerText = `Semester ${semNum}`;
+        semBlock.appendChild(header);
+
+        let contentDiv = document.createElement("div");
+        contentDiv.id = `sem_content_${semNum}`;
+        contentDiv.style.display = "none";
+
+        let numSubjects = document.createElement("input");
+        numSubjects.type = "number";
+        numSubjects.name = `subjects_${semNum}`;
+        numSubjects.value = 5;
+        numSubjects.min = 1;
+        numSubjects.onchange = () => createSubjectFields(semNum, numSubjects.value);
+        contentDiv.appendChild(numSubjects);
+
+        let subjectsDiv = document.createElement("div");
+        subjectsDiv.id = `subjects_div_${semNum}`;
+        contentDiv.appendChild(subjectsDiv);
+
+        semBlock.appendChild(contentDiv);
+        container.appendChild(semBlock);
+
+        createSubjectFields(semNum, 5);
+      }
+    }
+
+    function createSubjectFields(semNum, count) {
+      const subjectsDiv = document.getElementById(`subjects_div_${semNum}`);
+      subjectsDiv.innerHTML = "";
+      subjectsDiv.className = "subjects-grid";
+      for (let s = 1; s <= count; s++) {
+        let row = document.createElement("div");
+        row.className = "subject-row";
+
+        row.innerHTML = `
+          <div class="subj-title">Subject ${s}</div>
+          <div class="credits-mode-row">
+            <label>Credits:</label>
+            <select name="sem${semNum}_subj${s}_credits">
+              <option value="4" selected>4</option>
+              <option value="2">2</option>
+            </select>
+
+            <label>Mode:</label>
+            <select name="sem${semNum}_subj${s}_mode" onchange="toggleMode(${semNum}, ${s}, this.value)">
+              <option value="marks">Marks</option>
+              <option value="grade">Grade</option>
+            </select>
+          </div>
+
+          <div id="marks_${semNum}_${s}" class="marks-mode">
+            <div class="marks-group">
+              <label>Mid Marks:</label>
+              <input type="number" name="sem${semNum}_subj${s}_mid_marks" class="marks-input">
+              <label>Weight %:</label>
+              <input type="number" name="sem${semNum}_subj${s}_mid_weight" value="40" class="weight-input">
+            </div>
+            <div class="marks-group">
+              <label>End Marks:</label>
+              <input type="number" name="sem${semNum}_subj${s}_end_marks" class="marks-input">
+              <label>Weight %:</label>
+              <input type="number" name="sem${semNum}_subj${s}_end_weight" value="60" class="weight-input">
+            </div>
+          </div>
+
+          <div id="grade_${semNum}_${s}" class="grade-mode" style="display:none;">
+            <label>Grade:</label>
+            <select name="sem${semNum}_subj${s}_grade">
+              <option value="10">O</option>
+              <option value="9">A</option>
+              <option value="8">B</option>
+              <option value="7">C</option>
+              <option value="6">D</option>
+              <option value="5">E</option>
+              <option value="0">F</option>
+            </select>
+          </div>
+        `;
+        subjectsDiv.appendChild(row);
+      }
+    }
+
+    function toggleMode(sem, sub, value) {
+      document.getElementById(`marks_${sem}_${sub}`).style.display = value === "marks" ? "flex" : "none";
+      document.getElementById(`grade_${sem}_${sub}`).style.display = value === "grade" ? "block" : "none";
+    }
+
+        // ====== Smooth animations & interactions ======
+
+    // Popup warning for unreachable CGPA
+    function showGoalWarning(msg) {
+    let popup = document.getElementById("goal-warning");
+    if (!popup) {
+        popup = document.createElement("div");
+        popup.id = "goal-warning";
+        document.body.appendChild(popup);
+    }
+    popup.textContent = msg;
+    popup.classList.add("show");
+    setTimeout(() => popup.classList.remove("show"), 3000);
+    }
+
+    // Progress bar update
+    function updateProgressBar(current, max) {
+    const bar = document.querySelector(".progress-bar");
+    if (bar) {
+        const percent = Math.min((current / max) * 100, 100);
+        bar.style.width = percent + "%";
+    }
+    }
+
+    // Count-up animation for numbers
+    function animateCountUp(element, start, end, duration) {
+    let startTime = null;
+    function step(timestamp) {
+        if (!startTime) startTime = timestamp;
+        const progress = Math.min((timestamp - startTime) / duration, 1);
+        element.textContent = (start + (end - start) * progress).toFixed(2);
+        if (progress < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+    }
+
+    // Fade-in effect for table rows
+    document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("table tr").forEach((row, i) => {
+        row.style.animationDelay = `${i * 0.05}s`;
+        row.classList.add("fade-in");
+    });
+    });
+
+    // Example usage:
+    // showGoalWarning("⚠️ Your goal CGPA is unreachable!");
+    // updateProgressBar(8.3, 10);
+    // animateCountUp(document.getElementById("cgpa-display"), 0, 8.3, 1200);
+
+  </script>
+</head>
+<body>
+    <button id="darkModeToggle">🌙 Toggle Dark Mode</button>
+  <div class="container">
+    <h1>CGPA Calculator</h1>
+    <form method="POST" action="{{ url_for('calculate') }}">
+      <label>Current CGPA:</label>
+      <input type="number" step="0.01" name="current_cgpa" required>
+
+      <label>Completed Semesters:</label>
+      <input type="number" name="completed_semesters" required>
+
+      <label>Total Semesters:</label>
+      <input type="number" id="total_semesters" name="total_semesters" value="8" required>
+
+      <button type="button" onclick="generateFutureSemesters()">Generate Future Semesters</button>
+
+      <label>Goal CGPA:</label>
+      <input type="number" step="0.01" name="goal_cgpa" required>
+
+      <div id="semesters_container"></div>
+
+      <button type="submit">Calculate</button>
+    </form>
+  </div>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
