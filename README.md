@@ -1,5 +1,5 @@
 
-CGPA Tracker Flask App - regenerated
+CGPA Tracker Flask App 
 ==================================
 
 Quick start (same folder steps):
